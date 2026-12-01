@@ -31,7 +31,7 @@ import { DataTableFacetedFilter } from './faceted-filter'
 import { DataTableMobileFilterPanel } from './mobile-filter-panel'
 import { DataTableViewOptions } from './view-options'
 
-type FilterDef = {
+export type FilterDef = {
   columnId: string
   title: string
   options: {

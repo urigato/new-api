@@ -32,6 +32,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
+import { useProfileFields } from '@/hooks/use-profile-fields'
 import { getCurrencyDisplay } from '@/lib/currency'
 import { formatQuota } from '@/lib/format'
 import { useSystemConfigStore } from '@/stores/system-config-store'
@@ -42,6 +43,7 @@ import {
   USER_ROLES,
   isUserDeleted,
 } from '../constants'
+import { buildProfileFieldColumns } from '../lib/profile-field-columns'
 import type { User } from '../types'
 import { DataTableRowActions } from './data-table-row-actions'
 import { UserQuotaCell } from './user-quota-cell'
@@ -51,6 +53,7 @@ export function useUsersColumns(): ColumnDef<User>[] {
   const currencyConfig = useSystemConfigStore((state) => state.config.currency)
   const { meta: currency } = getCurrencyDisplay()
   const quotaUnit = currency.kind === 'tokens' ? t('Tokens') : currency.symbol
+  const { definitions: profileFieldDefinitions } = useProfileFields()
   return useMemo<ColumnDef<User>[]>(
     () => [
       {
@@ -289,6 +292,7 @@ export function useUsersColumns(): ColumnDef<User>[] {
         minSize: 240,
         meta: { mobileHidden: true },
       },
+      ...buildProfileFieldColumns(profileFieldDefinitions, t),
       {
         id: 'actions',
         header: () => t('Actions'),
@@ -298,6 +302,6 @@ export function useUsersColumns(): ColumnDef<User>[] {
     ],
     // formatQuota reads the currency configuration from the store.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t, quotaUnit, currencyConfig]
+    [t, quotaUnit, currencyConfig, profileFieldDefinitions]
   )
 }

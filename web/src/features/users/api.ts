@@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import type { PermissionCatalog } from '@/lib/admin-permissions'
 import { api } from '@/lib/api'
 import type { CustomOAuthBinding } from '@/lib/oauth'
+import { profileFieldFilterParam } from '@/lib/profile-fields'
 import { requireServerSuccess } from '@/lib/server-error-message'
 
 import type {
@@ -65,6 +66,7 @@ export async function searchUsers(
     group = '',
     role = '',
     status = '',
+    profile_filters = {},
     p = 1,
     page_size = 10,
     sort_by,
@@ -75,6 +77,9 @@ export async function searchUsers(
   queryParams.set('group', group)
   if (role) queryParams.set('role', role)
   if (status) queryParams.set('status', status)
+  for (const [key, value] of Object.entries(profile_filters)) {
+    queryParams.set(profileFieldFilterParam(key), value)
+  }
   queryParams.set('p', String(p))
   queryParams.set('page_size', String(page_size))
   if (sort_by) queryParams.set('sort_by', sort_by)

@@ -63,6 +63,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { Textarea } from '@/components/ui/textarea'
+import { useProfileFields } from '@/hooks/use-profile-fields'
 import {
   ADMIN_PERMISSION_ACTIONS,
   ADMIN_PERMISSION_RESOURCES,
@@ -74,6 +75,11 @@ import { getCurrencyDisplay, getCurrencyLabel } from '@/lib/currency'
 import { formatQuota, parseQuotaFromDollars } from '@/lib/format'
 import { handleServerError } from '@/lib/handle-server-error'
 import { accountPasswordSchema } from '@/lib/password-policy'
+import {
+  getUserProfileFields,
+  updateUserProfileFields,
+  type ProfileFieldValues,
+} from '@/lib/profile-fields'
 import { ROLE } from '@/lib/roles'
 import { requireServerSuccess } from '@/lib/server-error-message'
 import { useAuthStore } from '@/stores/auth-store'
@@ -94,8 +100,17 @@ import {
   transformUserToFormDefaults,
 } from '../lib'
 import type { User } from '../types'
+import { UserProfileFieldsSection } from './user-profile-fields-section'
 import { UserQuotaDialog } from './user-quota-dialog'
 import { useUsers } from './users-provider'
+
+// Values are tagged with the user they were loaded for so a stale load is
+// never shown or saved for another user.
+type LoadedProfileFields = {
+  userId: number
+  initial: ProfileFieldValues
+  values: ProfileFieldValues
+}
 
 type UsersMutateDrawerProps = {
   open: boolean
@@ -114,6 +129,14 @@ export function UsersMutateDrawer({
   const currentUser = useAuthStore((s) => s.auth.user)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [quotaDialogOpen, setQuotaDialogOpen] = useState(false)
+  const { definitions: profileFieldDefinitions } = useProfileFields()
+  const hasProfileFields = profileFieldDefinitions.length > 0
+  const [profileFields, setProfileFields] =
+    useState<LoadedProfileFields | null>(null)
+  const loadedProfileFields =
+    profileFields && profileFields.userId === currentRow?.id
+      ? profileFields
+      : null
 
   // Fetch groups
   const { data: groupsData } = useQuery({
@@ -155,6 +178,28 @@ export function UsersMutateDrawer({
     }
   }, [open, isUpdate, currentRow, form, t])
 
+  useEffect(() => {
+    if (!open || !currentRow || !hasProfileFields) return
+    const userId = currentRow.id
+    let cancelled = false
+    getUserProfileFields(userId)
+      .then((result) => {
+        if (cancelled) return
+        if (!result.success) {
+          handleServerError(result, t('Failed to load'))
+          return
+        }
+        const values = result.data?.values ?? {}
+        setProfileFields({ userId, initial: values, values })
+      })
+      .catch((error) => {
+        if (!cancelled) handleServerError(error, t('Failed to load'))
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [open, currentRow, hasProfileFields, t])
+
   const { meta: currencyMeta } = getCurrencyDisplay()
   const currencyLabel = getCurrencyLabel()
   const tokensOnly = currencyMeta.kind === 'tokens'
@@ -186,7 +231,29 @@ export function UsersMutateDrawer({
         ? await updateUser(payload as typeof payload & { id: number })
         : await createUser(payload)
 
+      if (result.success && isUpdate && currentRow && loadedProfileFields) {
+        const changed: ProfileFieldValues = {}
+        for (const definition of profileFieldDefinitions) {
+          const next = loadedProfileFields.values[definition.key] ?? ''
+          const previous = loadedProfileFields.initial[definition.key] ?? ''
+          if (next !== previous) changed[definition.key] = next
+        }
+        if (Object.keys(changed).length > 0) {
+          const profileResult = await updateUserProfileFields(
+            currentRow.id,
+            changed
+          )
+          if (!profileResult.success) {
+            // The user itself was saved; keep the drawer open to retry.
+            handleServerError(profileResult, t(ERROR_MESSAGES.UNEXPECTED))
+            triggerRefresh()
+            return
+          }
+        }
+      }
+
       if (result.success) {
+        setProfileFields(null)
         toast.success(
           isUpdate
             ? t(SUCCESS_MESSAGES.USER_UPDATED)
@@ -225,6 +292,7 @@ export function UsersMutateDrawer({
           onOpenChange(v)
           if (!v) {
             form.reset()
+            setProfileFields(null)
           }
         }}
       >
@@ -534,6 +602,16 @@ export function UsersMutateDrawer({
                     )}
                   </SideDrawerSection>
                 )}
+
+              {isUpdate && currentRow && loadedProfileFields && (
+                <UserProfileFieldsSection
+                  userId={currentRow.id}
+                  values={loadedProfileFields.values}
+                  onChange={(values) =>
+                    setProfileFields({ ...loadedProfileFields, values })
+                  }
+                />
+              )}
 
               {/* Binding Information (Read-only) */}
               {isUpdate && (

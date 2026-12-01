@@ -39,6 +39,7 @@ import {
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createInstance } from 'i18next'
+import { useState } from 'react'
 import { I18nextProvider } from 'react-i18next'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
@@ -65,7 +66,19 @@ await i18n.init({
   initAsync: false,
 })
 
+// The columns hook also reads profile field definitions; keep that query idle.
 function QuotaTable(props: { remaining: number; used: number }) {
+  const [client] = useState(
+    () => new QueryClient({ defaultOptions: { queries: { enabled: false } } })
+  )
+  return (
+    <QueryClientProvider client={client}>
+      <QuotaTableContent remaining={props.remaining} used={props.used} />
+    </QueryClientProvider>
+  )
+}
+
+function QuotaTableContent(props: { remaining: number; used: number }) {
   const columns = useUsersColumns().filter((column) =>
     ['quota', 'used_quota'].includes(
       column.id ?? ('accessorKey' in column ? String(column.accessorKey) : '')

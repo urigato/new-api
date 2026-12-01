@@ -62,6 +62,7 @@ export const userSchema = z.object({
   admin_permissions: z
     .record(z.string(), z.record(z.string(), z.boolean()))
     .optional(),
+  profile_fields: z.record(z.string(), z.string()).optional(),
 })
 export type User = z.infer<typeof userSchema>
 
@@ -111,6 +112,8 @@ export interface SearchUsersParams {
   group?: string
   role?: string
   status?: string
+  /** Profile field filters keyed by field key, sent as `pf_<key>` */
+  profile_filters?: Record<string, string>
   p?: number
   page_size?: number
   sort_by?: UserSortBy

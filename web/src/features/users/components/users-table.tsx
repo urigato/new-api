@@ -29,6 +29,7 @@ import {
   useDataTable,
 } from '@/components/data-table'
 import { useMediaQuery } from '@/hooks'
+import { useProfileFields } from '@/hooks/use-profile-fields'
 import { useTableUrlState } from '@/hooks/use-table-url-state'
 import { createServerError } from '@/lib/server-error-message'
 
@@ -39,8 +40,14 @@ import {
   getUserRoleOptions,
   isUserDeleted,
 } from '../constants'
+import {
+  buildProfileFieldFilterDefs,
+  buildProfileFieldUrlFilters,
+  collectProfileFilters,
+} from '../lib/profile-field-columns'
 import type { User, UserSortBy } from '../types'
 import { DataTableBulkActions } from './data-table-bulk-actions'
+import { ProfileFieldTextFilter } from './profile-field-text-filter'
 import { useUsersColumns } from './users-columns'
 import { useUsers } from './users-provider'
 
@@ -65,6 +72,45 @@ export function UsersTable() {
   const { refreshTrigger } = useUsers()
   const isMobile = useMediaQuery('(max-width: 640px)')
   const [sorting, setSorting] = useState<SortingState>([])
+  const { definitions: profileFieldDefinitions } = useProfileFields()
+  // Remounts the text filter inputs so Reset also drops pending input.
+  const [profileTextFilterResetCount, setProfileTextFilterResetCount] =
+    useState(0)
+
+  const columnFilterConfigs = useMemo(
+    () => [
+      { columnId: 'status', searchKey: 'status', type: 'array' as const },
+      { columnId: 'role', searchKey: 'role', type: 'array' as const },
+      { columnId: 'group', searchKey: 'group', type: 'string' as const },
+      ...buildProfileFieldUrlFilters(profileFieldDefinitions),
+    ],
+    [profileFieldDefinitions]
+  )
+  const profileTextDefinitions = useMemo(
+    () =>
+      profileFieldDefinitions.filter(
+        (def) => def.show_in_list && def.type === 'text'
+      ),
+    [profileFieldDefinitions]
+  )
+  const toolbarFilters = useMemo(
+    () => [
+      {
+        columnId: 'status',
+        title: t('Status'),
+        options: getUserStatusOptions(t),
+        singleSelect: true,
+      },
+      {
+        columnId: 'role',
+        title: t('Role'),
+        options: getUserRoleOptions(t),
+        singleSelect: true,
+      },
+      ...buildProfileFieldFilterDefs(profileFieldDefinitions, t),
+    ],
+    [profileFieldDefinitions, t]
+  )
 
   const {
     globalFilter,
@@ -79,11 +125,7 @@ export function UsersTable() {
     navigate: route.useNavigate(),
     pagination: { defaultPage: 1, defaultPageSize: isMobile ? 10 : 20 },
     globalFilter: { enabled: true, key: 'filter' },
-    columnFilters: [
-      { columnId: 'status', searchKey: 'status', type: 'array' },
-      { columnId: 'role', searchKey: 'role', type: 'array' },
-      { columnId: 'group', searchKey: 'group', type: 'string' },
-    ],
+    columnFilters: columnFilterConfigs,
   })
   const statusFilter =
     (columnFilters.find((filter) => filter.id === 'status')?.value as
@@ -96,6 +138,10 @@ export function UsersTable() {
   const groupFilter =
     (columnFilters.find((filter) => filter.id === 'group')?.value as string) ??
     ''
+  const profileFilters = useMemo(
+    () => collectProfileFilters(profileFieldDefinitions, columnFilters),
+    [profileFieldDefinitions, columnFilters]
+  )
 
   const sortParams = useMemo(() => {
     const activeSort = sorting[0]
@@ -129,13 +175,17 @@ export function UsersTable() {
       statusFilter,
       roleFilter,
       groupFilter,
+      profileFilters,
       sortParams,
       refreshTrigger,
     ],
     queryFn: async () => {
       const hasFilter = globalFilter?.trim()
       const hasColumnFilter =
-        statusFilter.length > 0 || roleFilter.length > 0 || Boolean(groupFilter)
+        statusFilter.length > 0 ||
+        roleFilter.length > 0 ||
+        Boolean(groupFilter) ||
+        Object.keys(profileFilters).length > 0
       const params = {
         p: pagination.pageIndex + 1,
         page_size: pagination.pageSize,
@@ -150,6 +200,7 @@ export function UsersTable() {
               status: statusFilter[0] ?? '',
               role: roleFilter[0] ?? '',
               group: groupFilter,
+              profile_filters: profileFilters,
             })
           : await getUsers(params)
 
@@ -217,20 +268,18 @@ export function UsersTable() {
       toolbarProps={{
         searchPlaceholder: t('Filter by username, name or email...'),
         searchDebounceMs: 500,
-        filters: [
-          {
-            columnId: 'status',
-            title: t('Status'),
-            options: getUserStatusOptions(t),
-            singleSelect: true,
-          },
-          {
-            columnId: 'role',
-            title: t('Role'),
-            options: getUserRoleOptions(t),
-            singleSelect: true,
-          },
-        ],
+        filters: toolbarFilters,
+        ...(profileTextDefinitions.length > 0 && {
+          additionalSearch: profileTextDefinitions.map((def) => (
+            <ProfileFieldTextFilter
+              key={`${def.key}-${profileTextFilterResetCount}`}
+              definition={def}
+              columnFilters={columnFilters}
+              onColumnFiltersChange={onColumnFiltersChange}
+            />
+          )),
+          onReset: () => setProfileTextFilterResetCount((count) => count + 1),
+        }),
       }}
       getRowClassName={(row, { isMobile }) => {
         if (!isDisabledUserRow(row.original)) return undefined
