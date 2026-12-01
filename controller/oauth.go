@@ -349,6 +349,8 @@ func handleOAuthLogin(c *gin.Context, provider oauth.Provider, oauthUser *oauth.
 		return
 	}
 
+	syncOAuthProfileFields(c, provider, oauthUser, user.Id)
+
 	// 9. Setup login
 	setupLogin(user, migration, c)
 }
@@ -393,6 +395,7 @@ func handleOAuthBind(c *gin.Context, providerName string, provider oauth.Provide
 		writeSecurityOperationError(c, err)
 		return false, false
 	}
+	syncOAuthProfileFields(c, provider, oauthUser, identity.UserID)
 	user, err := model.GetUserById(identity.UserID, false)
 	if err != nil {
 		writeSecurityOperationError(c, err)

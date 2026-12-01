@@ -23,6 +23,8 @@ type OAuthUser struct {
 	Email string
 	// Extra contains any additional provider-specific data
 	Extra map[string]any
+	// RawUserInfo is the userinfo response body as returned by the provider
+	RawUserInfo string
 }
 
 // OAuthError represents a translatable OAuth error

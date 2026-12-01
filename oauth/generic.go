@@ -283,6 +283,7 @@ func (p *GenericOAuthProvider) GetUserInfo(ctx context.Context, token *OAuthToke
 		Extra: map[string]any{
 			"provider": p.config.Slug,
 		},
+		RawUserInfo: bodyStr,
 	}, nil
 }
 
