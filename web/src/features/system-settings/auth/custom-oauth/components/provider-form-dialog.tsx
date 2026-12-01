@@ -69,6 +69,7 @@ import {
 } from './access-policy-templates'
 import { DiscoveryButton } from './discovery-button'
 import { PresetSelector } from './preset-selector'
+import { ProfileFieldMappingsEditor } from './profile-field-mappings-editor'
 
 type ProviderFormDialogProps = {
   open: boolean
@@ -108,6 +109,7 @@ export function ProviderFormDialog(props: ProviderFormDialogProps) {
       auth_style: 0,
       access_policy: '',
       access_denied_message: '',
+      profile_field_mappings: '',
     },
   })
   const watchedSlug = useWatch({ control: form.control, name: 'slug' })
@@ -139,6 +141,7 @@ export function ProviderFormDialog(props: ProviderFormDialogProps) {
         auth_style: props.provider.auth_style ?? 0,
         access_policy: props.provider.access_policy || '',
         access_denied_message: props.provider.access_denied_message || '',
+        profile_field_mappings: props.provider.profile_field_mappings || '',
       })
     } else if (props.open && !props.provider) {
       form.reset({
@@ -160,6 +163,7 @@ export function ProviderFormDialog(props: ProviderFormDialogProps) {
         auth_style: 0,
         access_policy: '',
         access_denied_message: '',
+        profile_field_mappings: '',
       })
     }
   }, [props.open, props.provider, form])
@@ -714,6 +718,26 @@ export function ProviderFormDialog(props: ProviderFormDialogProps) {
                       {t('Fill template: organization message')}
                     </Button>
                   </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name='profile_field_mappings'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('Profile Field Mappings')}</FormLabel>
+                  <FormDescription>
+                    {t(
+                      'Copy values from the provider user info response into user profile fields on login.'
+                    )}
+                  </FormDescription>
+                  <ProfileFieldMappingsEditor
+                    value={field.value || ''}
+                    onChange={field.onChange}
+                  />
                   <FormMessage />
                 </FormItem>
               )}
