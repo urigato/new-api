@@ -27,15 +27,18 @@ func TestParseProfileFieldDefinitions(t *testing.T) {
 	require.Equal(t, "state", defs[0].Key)
 
 	invalid := map[string]string{
-		"bad key":          `[{"key":"State","label":"x","type":"text"}]`,
-		"key too long":     `[{"key":"a12345678901234567890123456789012","label":"x","type":"text"}]`,
-		"duplicate key":    `[{"key":"a","label":"x","type":"text"},{"key":"a","label":"y","type":"text"}]`,
-		"empty label":      `[{"key":"a","label":"","type":"text"}]`,
-		"bad type":         `[{"key":"a","label":"x","type":"number"}]`,
-		"select no option": `[{"key":"a","label":"x","type":"select"}]`,
-		"duplicate option": `[{"key":"a","label":"x","type":"select","options":[{"value":"v","label":"1"},{"value":"v","label":"2"}]}]`,
-		"options on text":  `[{"key":"a","label":"x","type":"text","options":[{"value":"v","label":"1"}]}]`,
-		"not json":         `{`,
+		"bad key":               `[{"key":"State","label":"x","type":"text"}]`,
+		"key too long":          `[{"key":"a12345678901234567890123456789012","label":"x","type":"text"}]`,
+		"duplicate key":         `[{"key":"a","label":"x","type":"text"},{"key":"a","label":"y","type":"text"}]`,
+		"empty label":           `[{"key":"a","label":"","type":"text"}]`,
+		"bad type":              `[{"key":"a","label":"x","type":"number"}]`,
+		"select no option":      `[{"key":"a","label":"x","type":"select"}]`,
+		"duplicate option":      `[{"key":"a","label":"x","type":"select","options":[{"value":"v","label":"1"},{"value":"v","label":"2"}]}]`,
+		"options on text":       `[{"key":"a","label":"x","type":"text","options":[{"value":"v","label":"1"}]}]`,
+		"not json":              `{`,
+		"option leading space":  `[{"key":"a","label":"x","type":"select","options":[{"value":" v","label":"1"}]}]`,
+		"option trailing space": `[{"key":"a","label":"x","type":"select","options":[{"value":"v ","label":"1"}]}]`,
+		"option blank value":    `[{"key":"a","label":"x","type":"select","options":[{"value":"  ","label":"1"}]}]`,
 	}
 	for name, raw := range invalid {
 		_, err := ParseProfileFieldDefinitions(raw)

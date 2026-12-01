@@ -117,6 +117,11 @@ func validateProfileFieldOptions(def ProfileFieldDefinition) error {
 		if option.Value == "" || utf8.RuneCountInString(option.Value) > MaxProfileFieldValueLength {
 			return fmt.Errorf("profile field %q: option value must be 1 to %d characters", def.Key, MaxProfileFieldValueLength)
 		}
+		// NormalizeProfileFieldInput trims input before comparing, so a value
+		// with surrounding whitespace could never be selected.
+		if option.Value != strings.TrimSpace(option.Value) {
+			return fmt.Errorf("profile field %q: option value must not have leading or trailing whitespace", def.Key)
+		}
 		if _, dup := seenValues[option.Value]; dup {
 			return fmt.Errorf("profile field %q: duplicate option value %q", def.Key, option.Value)
 		}
