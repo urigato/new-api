@@ -819,4 +819,6 @@ export const STATIC_I18N_KEYS = [
   'Vendor name and icon must not exceed 128 characters.',
   'Shown',
   'Not shown',
+  // Profile field type labels passed to t() through labelKey.
+  'Yes/No',
 ] as const
