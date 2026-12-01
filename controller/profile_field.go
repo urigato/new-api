@@ -151,3 +151,22 @@ func UpdateUserProfileFieldsByAdmin(c *gin.Context) {
 	})
 	respondProfileFields(c, user.Id)
 }
+
+// parseProfileFieldFilters reads pf_<key> query parameters in key order.
+// Empty values are skipped; the model ignores keys that are not defined.
+func parseProfileFieldFilters(c *gin.Context) []model.ProfileFieldFilter {
+	query := c.Request.URL.Query()
+	var filters []model.ProfileFieldFilter
+	for _, param := range slices.Sorted(maps.Keys(query)) {
+		key, ok := strings.CutPrefix(param, "pf_")
+		if !ok {
+			continue
+		}
+		value := strings.TrimSpace(query.Get(param))
+		if key == "" || value == "" {
+			continue
+		}
+		filters = append(filters, model.ProfileFieldFilter{Key: key, Value: value})
+	}
+	return filters
+}

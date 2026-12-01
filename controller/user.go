@@ -342,6 +342,9 @@ func GetAllUsers(c *gin.Context) {
 		common.ApiError(c, err)
 		return
 	}
+	if err := model.FillUsersProfileFields(users); err != nil {
+		logger.LogWarn(c, "fill user profile fields failed: "+err.Error())
+	}
 
 	pageInfo.SetTotal(int(total))
 	pageInfo.SetItems(users)
@@ -367,10 +370,13 @@ func SearchUsers(c *gin.Context) {
 	}
 	pageInfo := common.GetPageQuery(c)
 	sortOptions := model.NewUserSortOptions(c.Query("sort_by"), c.Query("sort_order"))
-	users, total, err := model.SearchUsers(keyword, group, role, status, pageInfo.GetStartIdx(), pageInfo.GetPageSize(), sortOptions)
+	users, total, err := model.SearchUsers(keyword, group, role, status, parseProfileFieldFilters(c), pageInfo.GetStartIdx(), pageInfo.GetPageSize(), sortOptions)
 	if err != nil {
 		common.ApiError(c, err)
 		return
+	}
+	if err := model.FillUsersProfileFields(users); err != nil {
+		logger.LogWarn(c, "fill user profile fields failed: "+err.Error())
 	}
 
 	pageInfo.SetTotal(int(total))

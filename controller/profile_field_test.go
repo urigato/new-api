@@ -237,3 +237,48 @@ func TestGetUserProfileFieldsByAdmin(t *testing.T) {
 	assert.False(t, callProfileFieldsHandler(t, GetUserProfileFieldsByAdmin, http.MethodGet, "", admin.Id, common.RoleAdminUser, strconv.Itoa(root.Id)).Success)
 	assert.False(t, callProfileFieldsHandler(t, GetUserProfileFieldsByAdmin, http.MethodGet, "", admin.Id, common.RoleAdminUser, "987654").Success)
 }
+
+type userListProfileFieldsResponse struct {
+	Success bool   `json:"success"`
+	Message string `json:"message"`
+	Data    struct {
+		Total int `json:"total"`
+		Items []struct {
+			Id            int               `json:"id"`
+			ProfileFields map[string]string `json:"profile_fields"`
+		} `json:"items"`
+	} `json:"data"`
+}
+
+func callUserListHandler(t *testing.T, handler gin.HandlerFunc, target string) *userListProfileFieldsResponse {
+	t.Helper()
+	gin.SetMode(gin.TestMode)
+	recorder := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(recorder)
+	c.Request = httptest.NewRequest(http.MethodGet, target, nil)
+	handler(c)
+	var response userListProfileFieldsResponse
+	require.NoError(t, common.Unmarshal(recorder.Body.Bytes(), &response))
+	return &response
+}
+
+func TestSearchUsersWithProfileFilterParams(t *testing.T) {
+	db := setupProfileFieldsTest(t)
+	attending := createProfileFieldTestUser(t, db, "pf-attending", common.RoleCommonUser)
+	other := createProfileFieldTestUser(t, db, "pf-other", common.RoleCommonUser)
+	require.NoError(t, model.SetUserProfileFieldValues(attending.Id, map[string]string{"state": "ATTENDING", "affiliation": "SW"}, model.ProfileFieldSourceOAuth))
+
+	response := callUserListHandler(t, SearchUsers, "/api/user/search?keyword=&pf_state=ATTENDING&pf_affiliation=")
+	require.True(t, response.Success, response.Message)
+	require.Len(t, response.Data.Items, 1)
+	assert.Equal(t, 1, response.Data.Total)
+	assert.Equal(t, attending.Id, response.Data.Items[0].Id)
+	assert.Equal(t, "ATTENDING", response.Data.Items[0].ProfileFields["state"])
+
+	response = callUserListHandler(t, GetAllUsers, "/api/user/?p=1&page_size=10&sort_by=id&sort_order=asc")
+	require.True(t, response.Success, response.Message)
+	require.Len(t, response.Data.Items, 2)
+	assert.Equal(t, map[string]string{"state": "ATTENDING", "affiliation": "SW"}, response.Data.Items[0].ProfileFields)
+	assert.Equal(t, other.Id, response.Data.Items[1].Id)
+	assert.Nil(t, response.Data.Items[1].ProfileFields)
+}
