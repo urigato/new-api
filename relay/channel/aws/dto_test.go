@@ -19,6 +19,11 @@ func TestFilterBedrockBetasDropsFirstPartyOnlyBetas(t *testing.T) {
 	assert.Nil(t, filterBedrockBetas("prompt-caching-scope-2026-01-05"))
 }
 
+func TestFilterBedrockBetasDropsRedactThinking(t *testing.T) {
+	got := filterBedrockBetas("interleaved-thinking-2025-05-14,redact-thinking-2026-02-12,effort-2025-11-24")
+	assert.Equal(t, []string{"interleaved-thinking-2025-05-14", "effort-2025-11-24"}, got)
+}
+
 func TestFormatRequestFiltersBetaHeader(t *testing.T) {
 	h := http.Header{}
 	h.Set("anthropic-beta", "prompt-caching-scope-2026-01-05,interleaved-thinking-2025-05-14")

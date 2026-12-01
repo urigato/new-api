@@ -38,6 +38,7 @@ type CustomOAuthProviderResponse struct {
 	AuthStyle             int    `json:"auth_style"`
 	AccessPolicy          string `json:"access_policy"`
 	AccessDeniedMessage   string `json:"access_denied_message"`
+	ProfileFieldMappings  string `json:"profile_field_mappings"`
 }
 
 type UserOAuthBindingResponse struct {
@@ -68,6 +69,7 @@ func toCustomOAuthProviderResponse(p *model.CustomOAuthProvider) *CustomOAuthPro
 		AuthStyle:             p.AuthStyle,
 		AccessPolicy:          p.AccessPolicy,
 		AccessDeniedMessage:   p.AccessDeniedMessage,
+		ProfileFieldMappings:  p.ProfileFieldMappings,
 	}
 }
 
@@ -133,6 +135,7 @@ type CreateCustomOAuthProviderRequest struct {
 	AuthStyle             int    `json:"auth_style"`
 	AccessPolicy          string `json:"access_policy"`
 	AccessDeniedMessage   string `json:"access_denied_message"`
+	ProfileFieldMappings  string `json:"profile_field_mappings"`
 }
 
 type FetchCustomOAuthDiscoveryRequest struct {
@@ -251,6 +254,7 @@ func CreateCustomOAuthProvider(c *gin.Context) {
 		AuthStyle:             req.AuthStyle,
 		AccessPolicy:          req.AccessPolicy,
 		AccessDeniedMessage:   req.AccessDeniedMessage,
+		ProfileFieldMappings:  req.ProfileFieldMappings,
 	}
 
 	if err := model.CreateCustomOAuthProvider(provider); err != nil {
@@ -284,10 +288,11 @@ type UpdateCustomOAuthProviderRequest struct {
 	UsernameField         string  `json:"username_field"`
 	DisplayNameField      string  `json:"display_name_field"`
 	EmailField            string  `json:"email_field"`
-	WellKnown             *string `json:"well_known"`            // Optional: if nil, keep existing
-	AuthStyle             *int    `json:"auth_style"`            // Optional: if nil, keep existing
-	AccessPolicy          *string `json:"access_policy"`         // Optional: if nil, keep existing
-	AccessDeniedMessage   *string `json:"access_denied_message"` // Optional: if nil, keep existing
+	WellKnown             *string `json:"well_known"`             // Optional: if nil, keep existing
+	AuthStyle             *int    `json:"auth_style"`             // Optional: if nil, keep existing
+	AccessPolicy          *string `json:"access_policy"`          // Optional: if nil, keep existing
+	AccessDeniedMessage   *string `json:"access_denied_message"`  // Optional: if nil, keep existing
+	ProfileFieldMappings  *string `json:"profile_field_mappings"` // Optional: if nil, keep existing
 }
 
 // UpdateCustomOAuthProvider updates an existing custom OAuth provider
@@ -381,6 +386,9 @@ func UpdateCustomOAuthProvider(c *gin.Context) {
 	}
 	if req.AccessDeniedMessage != nil {
 		provider.AccessDeniedMessage = *req.AccessDeniedMessage
+	}
+	if req.ProfileFieldMappings != nil {
+		provider.ProfileFieldMappings = *req.ProfileFieldMappings
 	}
 
 	if err := model.UpdateCustomOAuthProvider(provider); err != nil {

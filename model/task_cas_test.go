@@ -55,6 +55,8 @@ func TestMain(m *testing.M) {
 		&SubscriptionOrder{},
 		&UserSubscription{},
 		&UserOAuthBinding{},
+		&UserProfileField{},
+		&CustomOAuthProvider{},
 		&PerfMetric{},
 		&SystemInstance{},
 		&SystemTask{},

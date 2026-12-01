@@ -38,6 +38,7 @@ type AwsClaudeRequest struct {
 var bedrockUnsupportedBetaPrefixes = []string{
 	"prompt-caching-scope-",
 	"oauth-",
+	"redact-thinking-",
 }
 
 func filterBedrockBetas(header string) []string {
