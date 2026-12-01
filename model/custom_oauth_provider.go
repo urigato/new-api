@@ -62,6 +62,8 @@ type CustomOAuthProvider struct {
 	AccessPolicy        string `json:"access_policy" gorm:"type:text"`                 // JSON policy for access control based on user info
 	AccessDeniedMessage string `json:"access_denied_message" gorm:"type:varchar(512)"` // Custom error message template when access is denied
 
+	ProfileFieldMappings string `json:"profile_field_mappings" gorm:"type:text"` // JSON array mapping userinfo paths to profile fields
+
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
@@ -202,6 +204,9 @@ func validateCustomOAuthProvider(provider *CustomOAuthProvider) error {
 		if err := validateAccessPolicyPayload(&policy); err != nil {
 			return fmt.Errorf("access_policy is invalid: %w", err)
 		}
+	}
+	if err := validateProfileFieldMappings(provider.ProfileFieldMappings); err != nil {
+		return err
 	}
 
 	return nil
