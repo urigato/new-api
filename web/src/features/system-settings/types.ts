@@ -203,6 +203,7 @@ export type AuthSettings = {
   'passkey.allow_insecure_origin': boolean
   'passkey.user_verification': 'required' | 'preferred' | 'discouraged'
   'passkey.attachment_preference': '' | 'platform' | 'cross-platform'
+  ProfileFieldDefinitions: string
 }
 
 export type ContentSettings = {

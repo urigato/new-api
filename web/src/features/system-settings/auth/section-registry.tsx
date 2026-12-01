@@ -23,6 +23,7 @@ import { BotProtectionSection } from './bot-protection-section'
 import { CustomOAuthSection } from './custom-oauth/custom-oauth-section'
 import { OAuthSection } from './oauth-section'
 import { PasskeySection } from './passkey-section'
+import { ProfileFieldsSection } from './profile-fields/profile-fields-section'
 
 const AUTH_SECTIONS = [
   {
@@ -111,6 +112,17 @@ const AUTH_SECTIONS = [
           TurnstileCheckEnabled: settings.TurnstileCheckEnabled,
           TurnstileSiteKey: settings.TurnstileSiteKey,
           TurnstileSecretKey: settings.TurnstileSecretKey,
+        }}
+      />
+    ),
+  },
+  {
+    id: 'profile-fields',
+    titleKey: 'Profile Fields',
+    build: (settings: AuthSettings) => (
+      <ProfileFieldsSection
+        defaultValues={{
+          ProfileFieldDefinitions: settings.ProfileFieldDefinitions,
         }}
       />
     ),
