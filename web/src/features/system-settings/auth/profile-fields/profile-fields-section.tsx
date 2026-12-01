@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useQueryClient } from '@tanstack/react-query'
 import { Plus, Trash2 } from 'lucide-react'
 import { useMemo } from 'react'
 import { useFieldArray, useForm } from 'react-hook-form'
@@ -85,6 +86,7 @@ type ProfileFieldsSectionProps = {
 export function ProfileFieldsSection(props: ProfileFieldsSectionProps) {
   const { t } = useTranslation()
   const updateOption = useUpdateOption()
+  const queryClient = useQueryClient()
 
   const savedDefinitions = useMemo(
     () =>
@@ -117,6 +119,8 @@ export function ProfileFieldsSection(props: ProfileFieldsSectionProps) {
       key: OPTION_KEY,
       value: JSON.stringify(definitions),
     })
+    // mutateAsync throws on failure, so this runs only after a successful save.
+    queryClient.invalidateQueries({ queryKey: ['profile-fields'] })
   }
 
   const handleTypeChange = (index: number, next: ProfileFieldType) => {
