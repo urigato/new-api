@@ -78,7 +78,7 @@ export function LegalConsent({
               {t('User Agreement')}
             </a>
           )}
-          {hasUserAgreement && hasPrivacyPolicy && ' and the '}
+          {hasUserAgreement && hasPrivacyPolicy && ` ${t('and')} `}
           {hasPrivacyPolicy && (
             <a
               href='/privacy-policy'
@@ -123,7 +123,9 @@ export function LegalNotice({ status, className }: LegalNoticeProps) {
         className
       )}
     >
-      {t('By signing in or continuing with an external account, you agree to the')}{' '}
+      {t(
+        'By signing in or continuing with an external account, you agree to the'
+      )}{' '}
       {hasUserAgreement && (
         <a
           href='/user-agreement'

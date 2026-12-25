@@ -90,6 +90,9 @@ async function renderUsers(defs: ProfileFieldDefinition[], url = '/users/') {
         data: { success: true, data: { definitions: defs, values: {} } },
       }
     }
+    if (requestUrl === '/api/group/') {
+      return { data: { success: true, data: ['default'] } }
+    }
     return {
       data: { success: true, data: { items: [listedUser], total: 1 } },
     }

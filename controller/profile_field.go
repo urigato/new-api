@@ -9,7 +9,6 @@ import (
 	"strings"
 
 	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/i18n"
 	"github.com/QuantumNous/new-api/logger"
 	"github.com/QuantumNous/new-api/model"
 	"github.com/QuantumNous/new-api/oauth"
@@ -90,7 +89,7 @@ func parseProfileFieldUpdates(c *gin.Context, adminEdit bool) (map[string]string
 func loadManagedProfileFieldUser(c *gin.Context) (*model.User, bool) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		common.ApiErrorI18n(c, i18n.MsgInvalidParams)
+		common.ApiErrorT(c, "Invalid parameters")
 		return nil, false
 	}
 	user, err := model.GetUserById(id, false)
@@ -99,7 +98,7 @@ func loadManagedProfileFieldUser(c *gin.Context) (*model.User, bool) {
 		return nil, false
 	}
 	if !canManageTargetRole(c.GetInt("role"), user.Role) {
-		common.ApiErrorI18n(c, i18n.MsgUserNoPermissionSameLevel)
+		common.ApiErrorT(c, "No permission to access users of same or higher level")
 		return nil, false
 	}
 	return user, true

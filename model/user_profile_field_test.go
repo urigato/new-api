@@ -193,7 +193,8 @@ func TestHardDeleteRemovesProfileFields(t *testing.T) {
 	require.NoError(t, SetUserProfileFieldValues(user.Id, map[string]string{"affiliation": "A", "state": "LEAVE"}, ProfileFieldSourceAdmin))
 	require.NoError(t, SetUserProfileFieldValues(other.Id, map[string]string{"affiliation": "B"}, ProfileFieldSourceAdmin))
 
-	require.NoError(t, user.HardDelete())
+	_, err := user.HardDelete()
+	require.NoError(t, err)
 
 	var count int64
 	require.NoError(t, DB.Model(&UserProfileField{}).Where("user_id = ?", user.Id).Count(&count).Error)

@@ -32,7 +32,7 @@ const usersBaseSearchSchema = z.object({
     .array(z.enum(['1', '10', '100']))
     .optional()
     .catch([]),
-  group: z.string().optional().catch(''),
+  group: z.array(z.string()).optional().catch([]),
 })
 
 const profileFilterValueSchema = z.union([z.string(), z.array(z.string())])

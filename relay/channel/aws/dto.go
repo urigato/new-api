@@ -25,6 +25,7 @@ type AwsClaudeRequest struct {
 	StopSequences     []string            `json:"stop_sequences,omitempty"`
 	Tools             any                 `json:"tools,omitempty"`
 	ToolChoice        any                 `json:"tool_choice,omitempty"`
+	Safeguards        json.RawMessage     `json:"safeguards,omitempty"`
 	ContextManagement json.RawMessage     `json:"context_management,omitempty"`
 	Thinking          *dto.Thinking       `json:"thinking,omitempty"`
 	OutputConfig      json.RawMessage     `json:"output_config,omitempty"`
@@ -43,7 +44,7 @@ var bedrockUnsupportedBetaPrefixes = []string{
 
 func filterBedrockBetas(header string) []string {
 	var betas []string
-	for _, beta := range strings.Split(header, ",") {
+	for beta := range strings.SplitSeq(header, ",") {
 		beta = strings.TrimSpace(beta)
 		if beta == "" {
 			continue
@@ -72,7 +73,7 @@ func formatRequest(requestBody io.Reader, requestHeader http.Header) (*AwsClaude
 
 	// check header anthropic-beta
 	if betas := filterBedrockBetas(requestHeader.Get("anthropic-beta")); len(betas) > 0 {
-		betaJson, err := json.Marshal(betas)
+		betaJson, err := common.Marshal(betas)
 		if err != nil {
 			return nil, err
 		}
